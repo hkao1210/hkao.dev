@@ -185,6 +185,7 @@ export const SIDE_QUESTS = [
   'basketball: my dream is to win an intermurals shirt before I graduate, it will happen in fall 2027',
   'I like to sing sad chinese songs',
   'I wanna try wingstop',
+  'previous leader of #1 club globally in brawl stars',
 ] as const;
 
 export const CRAVINGS = [
