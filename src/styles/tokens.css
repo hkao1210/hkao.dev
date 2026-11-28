@@ -1,0 +1,25 @@
+:root {
+  /* Unified Studio x Daydream sunlit sakura palette */
+  --bg: #fdf7f9;
+  --bg-surface: #f7e9ee;
+  --bg-hover: rgba(224, 146, 174, 0.22);
+  --border: rgba(125, 52, 82, 0.14);
+
+  --ink: #3d1a29;
+  --ink-muted: #7e5063;
+  --accent: #a63d65;
+  --accent-hover: #7d2648;
+  --accent-underline: rgba(166, 61, 101, 0.34);
+
+  /* Strict 2-family typography */
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Strict 3-size body scale (H1 exempt) */
+  --text-heading: 1.375rem;
+  --text-body: 0.96875rem;
+  --text-sm: 0.875rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
