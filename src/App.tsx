@@ -48,26 +48,6 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="paper-grain" aria-hidden="true" />
 
-      <svg
-        className="daydream-backdrop-art"
-        viewBox="0 0 900 540"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M120 40 C 310 20, 420 190, 290 310 C 170 420, 480 480, 740 360"
-          stroke="rgba(166, 61, 101, 0.14)"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-        />
-        <path
-          d="M280 70 C 460 120, 560 40, 680 180 C 780 295, 580 440, 410 470"
-          stroke="rgba(214, 128, 160, 0.18)"
-          strokeWidth="1"
-          strokeLinecap="round"
-        />
-      </svg>
-
       <div className="page-shell">
         <div className="left-col">
           <motion.header
