@@ -48,6 +48,33 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="paper-grain" aria-hidden="true" />
 
+      <svg
+        className="silk-curves"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="silkTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="rgba(244, 198, 215, 0.34)" />
+            <stop offset="100%" stopColor="rgba(253, 247, 249, 0)" />
+          </linearGradient>
+          <linearGradient id="silkBottom" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="rgba(238, 184, 206, 0.28)" />
+            <stop offset="100%" stopColor="rgba(253, 247, 249, 0)" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M520 0 C 760 190, 1080 110, 1440 320 L 1440 0 Z"
+          fill="url(#silkTop)"
+        />
+        <path
+          d="M0 640 C 360 520, 720 790, 1180 620 C 1310 572, 1390 590, 1440 620 L 1440 900 L 0 900 Z"
+          fill="url(#silkBottom)"
+        />
+      </svg>
+
       <div className="page-shell">
         <div className="left-col">
           <motion.header
