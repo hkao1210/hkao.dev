@@ -15,6 +15,80 @@ function toDouble(value) {
   return Number.isFinite(num) ? num : 0;
 }
 
+function writeAnalyticsPoint(env, { path, referer, cf, ua, tz, indexKey }) {
+  const org = cf.asOrganization || '';
+  try {
+    env.ANALYTICS?.writeDataPoint({
+      blobs: [
+        path, // blob1 path
+        referer, // blob2 referer
+        cf.country || '', // blob3 country
+        cf.region || '', // blob4 region ("California")
+        cf.regionCode || '', // blob5 regionCode ("CA")
+        cf.city || '', // blob6 city ("Mountain View")
+        org, // blob7 organization ("Google LLC")
+        ua, // blob8 user agent
+        cf.postalCode || '', // blob9 postal code
+        tz || cf.timezone || '', // blob10 timezone
+      ],
+      doubles: [
+        toDouble(cf.latitude), // double1 latitude
+        toDouble(cf.longitude), // double2 longitude
+        toDouble(cf.asn), // double3 ASN
+      ],
+      indexes: [indexKey],
+    });
+  } catch (err) {
+    console.error('analytics writeDataPoint failed', err);
+  }
+}
+
+async function handleHumanBeacon(request, env) {
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || BOT_UA.test(ua)) {
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  let ref = '';
+  let tz = '';
+  try {
+    const body = await request.json();
+    if (body && typeof body.ref === 'string') ref = body.ref.slice(0, 512);
+    if (body && typeof body.tz === 'string') tz = body.tz.slice(0, 100);
+  } catch {
+    // Ignore malformed or empty beacon bodies
+  }
+
+  const cf = request.cf || {};
+  const referer = ref || request.headers.get('referer') || '';
+  const org = cf.asOrganization || '';
+
+  writeAnalyticsPoint(env, {
+    path: '/_human',
+    referer,
+    cf,
+    ua,
+    tz,
+    indexKey: 'human',
+  });
+
+  console.log(
+    JSON.stringify({
+      type: 'human_visit',
+      referer: referer || null,
+      country: cf.country ?? null,
+      region: cf.region ?? null,
+      regionCode: cf.regionCode ?? null,
+      city: cf.city ?? null,
+      org: org || null,
+      asn: cf.asn ?? null,
+      tz: tz || cf.timezone || null,
+    })
+  );
+
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+}
+
 function recordVisit(env, request, url, cf) {
   if (request.method !== 'GET') return;
   if (
@@ -32,30 +106,14 @@ function recordVisit(env, request, url, cf) {
   const referer = request.headers.get('referer') || '';
   const org = cf.asOrganization || '';
 
-  try {
-    env.ANALYTICS?.writeDataPoint({
-      blobs: [
-        url.pathname, // blob1 path
-        referer, // blob2 referer
-        cf.country || '', // blob3 country
-        cf.region || '', // blob4 region ("California")
-        cf.regionCode || '', // blob5 regionCode ("CA")
-        cf.city || '', // blob6 city ("Mountain View")
-        org, // blob7 organization ("Google LLC")
-        ua, // blob8 user agent
-        cf.postalCode || '', // blob9 postal code
-        cf.timezone || '', // blob10 timezone
-      ],
-      doubles: [
-        toDouble(cf.latitude), // double1 latitude
-        toDouble(cf.longitude), // double2 longitude
-        toDouble(cf.asn), // double3 ASN
-      ],
-      indexes: [org || cf.country || 'unknown'],
-    });
-  } catch (err) {
-    console.error('analytics writeDataPoint failed', err);
-  }
+  writeAnalyticsPoint(env, {
+    path: url.pathname,
+    referer,
+    cf,
+    ua,
+    tz: cf.timezone || '',
+    indexKey: org || cf.country || 'unknown',
+  });
 
   console.log(
     JSON.stringify({
@@ -76,6 +134,11 @@ function recordVisit(env, request, url, cf) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (request.method === 'POST' && url.pathname === '/_v') {
+      return handleHumanBeacon(request, env);
+    }
+
     recordVisit(env, request, url, request.cf || {});
 
     let response = await env.ASSETS.fetch(request);

@@ -26,6 +26,67 @@ export function App() {
   const { craving, nextCraving } = useCravingCycler();
 
   useEffect(() => {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || navigator.webdriver) return;
+
+    let sent = false;
+    const events: Array<keyof WindowEventMap> = [
+      'pointermove',
+      'scroll',
+      'touchstart',
+      'keydown',
+    ];
+
+    const cleanup = () => {
+      events.forEach((evt) => window.removeEventListener(evt, onInteract));
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+
+    const sendHumanBeacon = () => {
+      if (sent || document.visibilityState !== 'visible') return;
+      sent = true;
+      cleanup();
+
+      let tz = '';
+      try {
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      } catch {
+        tz = '';
+      }
+
+      const payload = JSON.stringify({
+        ref: document.referrer || '',
+        tz,
+      });
+
+      if (navigator.sendBeacon) {
+        const ok = navigator.sendBeacon(
+          '/_v',
+          new Blob([payload], { type: 'application/json' })
+        );
+        if (ok) return;
+      }
+
+      fetch('/_v', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      }).catch(() => {});
+    };
+
+    const onInteract = () => sendHumanBeacon();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && sent) cleanup();
+    };
+
+    events.forEach((evt) => window.addEventListener(evt, onInteract, { passive: true, once: true }));
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return cleanup;
+  }, []);
+
+  useEffect(() => {
     if (activePhotoIdx === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
